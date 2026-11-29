@@ -630,8 +630,22 @@
       const rangeReleases = releases.filter(r => withinSelectedRange(r) && r.url);
       const hasPendingPreload = rangeReleases.some(r => !(r.embed_url && r.description));
       const fromKey = state.dateFilterFrom || state.dateFilterTo || "";
-      const toKey = state.dateFilterTo || state.dateFilterFrom || "";
-      const hasScrapedRange = scrapeStatus && scrapeStatus.scraped
+      const toKey = state.dateFilterTo || state.dateFilterFrom || "";      
+      // TODO(bug?): update set startDate in the scrapeStatus.notScraped when date is changed (make sure date range is respected). I was switching between dates, and noticed the notScraped date remains the same as the intiial date
+
+      // TODO(idea): on initial load (TODAY), call preload + release data calls. 
+        // --> this could occur on select date change
+      // TODO(idea): disable preload button on call completion to encourage inform user that triggering release data is ready (get release data button). 
+      //TODO(idea): should caching just be part of the request? So theres only 1 button?
+
+      // TODO (idea): preload button could be on top (?) I tendd to get a lot of emails  esp bandcamp friday so best practice encourage ppl to preload release date, then release date populate. 
+        // OR on single date calls always pre-populate, on GET release data
+
+      // FIX(temp): enable hasScrapedRange on initial render to enable "preload release date" button & call
+      // TODO: create different varaibles for initial render, when a new date is selected. and when a range is selected
+        // --> hasInitialDate = scrapeStatus && scrapeStatus.scraped === new Set() && scrapeStatus.notScraped !== new Set()
+        // --> hasScrapedRange = scrapeStatus && scrapeStatus.scraped === new Set() && scrapeStatus.notScraped !== new Set().length>0
+      const hasScrapedRange = scrapeStatus && scrapeStatus.scraped === new Set() && scrapeStatus.notScraped !== new Set()
         ? (() => {
             const start = parseDateString(fromKey);
             const end = parseDateString(toKey || fromKey);
@@ -658,7 +672,7 @@
           preloadBtn.textContent = "Preload release data";
           preloadBtn.title = "Fetch embed data for releases in this range";
         } else if (!hasScrapedRange){
-          preloadBtn.disabled = true;
+          preloadBtn.disabled = false;
           preloadBtn.textContent = "Preload release data";
           preloadBtn.title = "Populate this range before preloading embeds";
         } else {
